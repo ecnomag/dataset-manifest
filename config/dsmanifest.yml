@@ -1,0 +1,5 @@
+{
+  "algorithm": "sha256",
+  "shard_glob": "*.bin",
+  "manifest_version": 1
+}
