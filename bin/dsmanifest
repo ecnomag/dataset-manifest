@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
+# shellcheck source=../lib/hash.sh
+. "$REPO_ROOT/lib/hash.sh"
+# shellcheck source=../lib/manifest.sh
+. "$REPO_ROOT/lib/manifest.sh"
+
+usage() {
+    cat <<'EOF'
+Usage: dsmanifest [--root DIR] [--config FILE] [--out FILE]
+
+Hash dataset shards and write a JSON manifest.
+EOF
+}
+
+root="."
+config="$REPO_ROOT/config/dsmanifest.yml"
+out="manifest.json"
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --root)
+            if [ "$#" -lt 2 ]; then
+                echo 'missing value for --root' >&2
+                exit 2
+            fi
+            root="$2"
+            shift 2
+            ;;
+        --config)
+            if [ "$#" -lt 2 ]; then
+                echo 'missing value for --config' >&2
+                exit 2
+            fi
+            config="$2"
+            shift 2
+            ;;
+        --out)
+            if [ "$#" -lt 2 ]; then
+                echo 'missing value for --out' >&2
+                exit 2
+            fi
+            out="$2"
+            shift 2
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "unknown option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+
+if [ ! -d "$root" ]; then
+    echo "root is not a directory: $root" >&2
+    exit 2
+fi
+if [ ! -f "$config" ]; then
+    echo "config not found: $config" >&2
+    exit 2
+fi
+
+manifest_write "$root" "$out" "$config"
+echo "wrote $out"
